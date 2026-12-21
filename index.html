@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Team B4N v2 - Cloud Firestore Sync Ready -->
+<!-- Team B4N v4 - Firebase Realtime Database Instant Broadcast + Firestore REST Sync -->
 <html lang="en" style="background:#12141f">
 <head>
 <meta charset="utf-8">
@@ -467,7 +467,7 @@ var CONFIG = {
   ownerWhatsApp: "",
   merchantCode: "",
   txnParams: false,
-  firebase: {apiKey:"AIzaSyBB7s1Gz2bLTXLnM8FXMZDBUXBDMmAwYB8", authDomain:"team-b4n.firebaseapp.com", projectId:"team-b4n", appId:"1:730896657934:web:262a1fe64ee1bc5a06965f"},
+  firebase: {apiKey:"AIzaSyBB7s1Gz2bLTXLnM8FXMZDBUXBDMmAwYB8", authDomain:"team-b4n.firebaseapp.com", databaseURL:"https://team-b4n-default-rtdb.firebaseio.com", projectId:"team-b4n", appId:"1:730896657934:web:262a1fe64ee1bc5a06965f"},
   reportEmail: "team.b4n.service@gmail.com",
   instagram: "https://www.instagram.com/b4n.madara?hvrq=aXJ3bnd2ZDVwNWZ2",
   whatsapp: "https://chat.whatsapp.com/JZnGbJZ7B9KGHV5nZvoX4u?s=cl&p=a&iam=2",
@@ -512,11 +512,16 @@ function save(){ if (FB) return; try { localStorage.setItem(SK, JSON.stringify(S
 var tab = "home", F = "all", Q = "", ADM_Q = "";
 var ADM_TAB = "pending", ADM_ORD_Q = "", ADM_CHECK_TEXT = "", ADM_HIST_ERR = "", ADM_BUSY = {}, QR_SHOW_ORIG = false, REMOTE_UTR_CACHE = {};
 var ADM_SEEN_INIT = false, ADM_SEEN_PEND = {}, SWIPE_DIR = "";
-var FB_, AUTH, DB, UID = "", UN = [], ADMIN = false, ADMIN_UNVERIFIED = false, ADM_WATCHING = false, ADM_ERR = "", MSG_ERR = "", DB_SYNC_STATE = "connecting", DB_SYNC_MSG = "Connecting to Cloud Firestore...", USER_EMAIL = "", USER_PHOTO = "", AD = [], ALL_ORDERS = [], ALL_USERS = [], MSGS = [];
+var FB_, AUTH, DB, RTDB = null, UID = "", UN = [], ADMIN = false, ADMIN_UNVERIFIED = false, ADM_WATCHING = false, ADM_ERR = "", MSG_ERR = "", DB_SYNC_STATE = "connecting", DB_SYNC_MSG = "Connecting to Cloud Firestore...", USER_EMAIL = "", USER_PHOTO = "", AD = [], ALL_ORDERS = [], ALL_USERS = [], MSGS = [];
 var FAMX_QR_SRC = "data:image/webp;base64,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";
 var MSG_SEEN_KEY = "b4n:lastMsgId";
 function getSeenMsgId(){ try { return localStorage.getItem(MSG_SEEN_KEY) || ""; } catch (e) { return ""; } }
 function markMsgSeen(id){ if (!id) return; try { localStorage.setItem(MSG_SEEN_KEY, String(id)); } catch (e) {} }
+var MSGS_CACHE_KEY = "b4n:msgsCache";
+function loadCachedMsgs(){ try { var r = localStorage.getItem(MSGS_CACHE_KEY); var arr = r ? JSON.parse(r) : []; return Array.isArray(arr) ? arr : []; } catch (e) { return []; } }
+function saveCachedMsgs(arr){ try { localStorage.setItem(MSGS_CACHE_KEY, JSON.stringify((arr || []).map(function(m){ return {id:m.id, text:m.text, by:m.by || "", ts:m.ts || 0}; }))); } catch (e) {} }
+var REST_POLL_T = null, REST_SYNCING = false, REST_SYNC_OK = false;
+
 // Admin accounts: matched by exact owner UID, verified Firebase email, or Firestore admins/{uid}.
 var ADMIN_EMAILS = ["amrish222333@gmail.com", "srikumaranamrish@gmail.com", "team.b4n.service@gmail.com"];
 var ADMIN_UIDS = ["AsfCjeCH0Gb10ApLUPFjf0FVpa42"];
@@ -857,10 +862,9 @@ function utrStep(amount, purpose, done, ref){
     if ($("utr") && $("utr").value !== u) $("utr").value = u;
     var res = checkUtrAuto(u, amount, {detectedAmount:detectedAmt, remoteMatches:remoteMatches});
     if ($("utrCheckBox")) $("utrCheckBox").innerHTML = renderChkHtml(res);
-    if (checkRemote && FB && FB_ && DB && /^\d{12}$/.test(u) && !REMOTE_UTR_CACHE[u]){
+    if (checkRemote && FB && AUTH && AUTH.currentUser && /^\d{12}$/.test(u) && !REMOTE_UTR_CACHE[u]){
       REMOTE_UTR_CACHE[u] = "checking";
-      FB_.getDocs(FB_.query(FB_.collection(DB, "orders"), FB_.where("utr", "==", u))).then(function(q){
-        var docs = q.docs.map(function(d){ var o = d.data(); o.id = d.id; return o; });
+      fsRestQueryEq("orders", "utr", u).then(function(docs){
         REMOTE_UTR_CACHE[u] = docs;
         if ($("utr") && $("utr").value.replace(/\D/g, "") === u){
           remoteMatches = docs.filter(function(o){ return o.status !== "rejected"; });
@@ -1011,11 +1015,14 @@ function listHtml(){
 }
 function adminMsgBanner(){
   if (!MSGS.length) return "";
-  var m = MSGS[0];
   return '<div class="card bcast-card" role="region" aria-label="Admin message">' +
-    '<div class="bcast-head"><span class="bcast-badge">📢 Admin Message</span><span class="muted" style="font-size:12px">' + fmt(m.ts || Date.now()) + '</span></div>' +
-    '<div class="bcast-body">' + esc(m.text) + '</div>' +
-    (MSGS.length > 1 ? '<div class="bcast-foot"><span class="muted" style="font-size:12px">Visible to everyone</span><button type="button" class="ghost" style="padding:2px 4px;font-size:12.5px" data-a="all-msgs">View all (' + MSGS.length + ') →</button></div>' : '') +
+    '<div class="bcast-head"><span class="bcast-badge">📌 Admin Message</span><span class="muted" style="font-size:11.5px">' + (MSGS.length > 1 ? (MSGS.length + ' Pinned') : 'Pinned') + '</span></div>' +
+    MSGS.map(function(m, idx){
+      return '<div style="' + (idx ? 'margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14)' : '') + '">' +
+        '<div class="bcast-body">' + esc(m.text) + '</div>' +
+        '<div class="muted" style="font-size:11.5px;margin-top:4px">' + fmt(m.ts || Date.now()) + '</div>' +
+      '</div>';
+    }).join("") +
   '</div>';
 }
 function playAlertChime(){
@@ -1198,7 +1205,7 @@ function render(){
     SWIPE_DIR = "";
   }
 }
-function go(t){ tab = VIEWS[t] ? t : "home"; closeAll(); render(); window.scrollTo(0, 0); }
+function go(t){ tab = VIEWS[t] ? t : "home"; closeAll(); render(); window.scrollTo(0, 0); if (FB && UID) syncCloudNow(false); }
 
 // ---------- Menus / sheets ----------
 function openMenu(){
@@ -1372,11 +1379,12 @@ function fbErr(e, provider){
     "auth/requires-recent-login":"Please log out, sign in with Google again, and save the password right away.",
     "auth/network-request-failed":"No internet connection or Firebase was blocked by your network.",
     "auth/internal-error":"Google Sign-In could not finish in this browser. Check Authorized domains or try Chrome.",
-    "permission-denied":"Not allowed — check your Firestore rules."
+    "permission-denied":"Not allowed — check your Firestore rules.",
+    "rtdb-permission-denied":"Realtime Database Rules not published yet — publish the Rules JSON in Firebase Console -> Realtime Database -> Rules."
   };
   return m[code] || code || (e && e.message) || "Unknown error";
 }
-function unsub(){ UN.forEach(function(f){ f(); }); UN = []; }
+function unsub(){ UN.forEach(function(f){ f(); }); UN = []; if (REST_POLL_T){ clearInterval(REST_POLL_T); REST_POLL_T = null; } REST_SYNCING = false; REST_SYNC_OK = false; }
 function setGoogleBusy(busy){
   GOOGLE_BUSY = !!busy;
   if (GOOGLE_TIMER){ clearTimeout(GOOGLE_TIMER); GOOGLE_TIMER = null; }
@@ -1415,9 +1423,13 @@ function fbInit(){
     try {
       var b = "https://www.gstatic.com/firebasejs/10.14.1/";
       var A = await import(b + "firebase-app.js"), Au = await import(b + "firebase-auth.js"), Fs = await import(b + "firebase-firestore.js");
+      var Rt = null;
+      try { Rt = await import(b + "firebase-database.js"); } catch (rtImpErr) { Rt = null; }
       FB_ = Object.assign({}, Au, Fs);
+      if (Rt){ FB_.rtdbRef = Rt.ref; FB_.rtdbOnValue = Rt.onValue; }
       var app = A.getApps && A.getApps().length ? A.getApps()[0] : A.initializeApp(CONFIG.firebase);
       AUTH = Au.getAuth(app);
+      try { RTDB = (Rt && CONFIG.firebase.databaseURL) ? Rt.getDatabase(app, CONFIG.firebase.databaseURL) : null; } catch (rtInitErr) { RTDB = null; }
       try {
         DB = Fs.initializeFirestore(app, {experimentalForceLongPolling: true, useFetchStreams: false});
       } catch (fsInitErr) {
@@ -1480,7 +1492,7 @@ function fbInit(){
         ADMIN_UNVERIFIED = !ADMIN && isAdminEmail(u.email);
         if (!ADMIN && !ADMIN_UNVERIFIED && tab === "admin") tab = "home";
         if ($("accountModalMarker")) closeAll();
-        AUTH_READY = true; render(); ensureUserDoc(u); watch();
+        MSGS = loadCachedMsgs(); AUTH_READY = true; render(); ensureUserDoc(u); watch();
       });
     } catch (e){
       if (FB_TIMER){ clearTimeout(FB_TIMER); FB_TIMER = null; }
@@ -1500,6 +1512,187 @@ function withTimeout(promise, ms, label){
     })
   ]);
 }
+function fsRestBase(){
+  return "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(CONFIG.firebase.projectId) + "/databases/(default)/documents";
+}
+function fsEncodeVal(v){
+  if (v === null || v === undefined) return {nullValue: null};
+  if (typeof v === "boolean") return {booleanValue: v};
+  if (typeof v === "number"){
+    if (!isFinite(v)) return {integerValue: "0"};
+    if (Math.floor(v) === v && Math.abs(v) <= 9007199254740991) return {integerValue: String(v)};
+    return {doubleValue: v};
+  }
+  if (typeof v === "string") return {stringValue: v};
+  if (Array.isArray(v)) return {arrayValue: {values: v.map(fsEncodeVal)}};
+  if (typeof v === "object") return {mapValue: {fields: fsEncodeFields(v)}};
+  return {stringValue: String(v)};
+}
+function fsEncodeFields(obj){
+  var out = {};
+  Object.keys(obj || {}).forEach(function(k){
+    if (obj[k] !== undefined) out[k] = fsEncodeVal(obj[k]);
+  });
+  return out;
+}
+function fsDecodeVal(v){
+  if (!v || typeof v !== "object") return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return Number(v.doubleValue);
+  if ("booleanValue" in v) return !!v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("timestampValue" in v) return Date.parse(v.timestampValue) || 0;
+  if ("arrayValue" in v) return ((v.arrayValue && v.arrayValue.values) || []).map(fsDecodeVal);
+  if ("mapValue" in v){
+    var m = {}, f = (v.mapValue && v.mapValue.fields) || {};
+    Object.keys(f).forEach(function(k){ m[k] = fsDecodeVal(f[k]); });
+    return m;
+  }
+  return null;
+}
+function fsDecodeDoc(doc){
+  if (!doc || !doc.name) return null;
+  var out = {};
+  var f = doc.fields || {};
+  Object.keys(f).forEach(function(k){ out[k] = fsDecodeVal(f[k]); });
+  var parts = doc.name.split("/");
+  out.id = parts[parts.length - 1];
+  return out;
+}
+async function fsIdToken(force){
+  if (!AUTH || !AUTH.currentUser) return "";
+  try { return await withTimeout(AUTH.currentUser.getIdToken(!!force), 8000, "Auth token"); }
+  catch (e){ return ""; }
+}
+async function fsRestReq(path, method, body, timeoutMs){
+  var token = await fsIdToken(false);
+  var url = fsRestBase() + path;
+  var headers = {"Accept": "application/json"};
+  if (token) headers["Authorization"] = "Bearer " + token;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = null;
+  var fetchOpts = {method: method || "GET", headers: headers, cache: "no-store"};
+  if (body !== undefined) fetchOpts.body = JSON.stringify(body);
+  if (ctrl){
+    fetchOpts.signal = ctrl.signal;
+    timer = setTimeout(function(){ try { ctrl.abort(); } catch (ae) {} }, timeoutMs || 12000);
+  }
+  try {
+    var resp = await withTimeout(fetch(url, fetchOpts), timeoutMs || 12000, "Firestore");
+    var txt = await resp.text();
+    var data = null;
+    try { data = txt ? JSON.parse(txt) : null; } catch (je) { data = null; }
+    if (!resp.ok){
+      if (resp.status === 404 && (method || "GET") === "GET") return null;
+      var msg = (data && data.error && data.error.message) || ("HTTP " + resp.status);
+      var code = (data && data.error && data.error.status) || "";
+      var err = new Error(msg);
+      if (resp.status === 403 || code === "PERMISSION_DENIED") err.code = "permission-denied";
+      else if (resp.status === 401 || code === "UNAUTHENTICATED") err.code = "unauthenticated";
+      else if (resp.status === 404 || code === "NOT_FOUND") err.code = "not-found";
+      throw err;
+    }
+    return data;
+  } catch (e){
+    if (e && e.name === "AbortError") throw new Error("Network timed out — check internet connection");
+    throw e;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+async function fsRestGet(col, id){
+  var d = await fsRestReq("/" + encodeURIComponent(col) + "/" + encodeURIComponent(id), "GET", undefined, 10000);
+  return d ? fsDecodeDoc(d) : null;
+}
+async function fsRestList(col){
+  var d = await fsRestReq("/" + encodeURIComponent(col) + "?pageSize=300", "GET", undefined, 12000);
+  if (!d || !Array.isArray(d.documents)) return [];
+  return d.documents.map(fsDecodeDoc).filter(Boolean);
+}
+async function fsRestCreate(col, obj){
+  var d = await fsRestReq("/" + encodeURIComponent(col), "POST", {fields: fsEncodeFields(obj)}, 12000);
+  return fsDecodeDoc(d);
+}
+async function fsRestPatch(col, id, obj, fieldPaths){
+  var qs = "";
+  if (Array.isArray(fieldPaths) && fieldPaths.length){
+    qs = "?" + fieldPaths.map(function(fp){ return "updateMask.fieldPaths=" + encodeURIComponent(fp); }).join("&");
+  }
+  var d = await fsRestReq("/" + encodeURIComponent(col) + "/" + encodeURIComponent(id) + qs, "PATCH", {fields: fsEncodeFields(obj)}, 12000);
+  return fsDecodeDoc(d);
+}
+async function fsRestDelete(col, id){
+  await fsRestReq("/" + encodeURIComponent(col) + "/" + encodeURIComponent(id), "DELETE", undefined, 12000);
+}
+async function fsRestQueryEq(col, field, val){
+  var q = {
+    structuredQuery: {
+      from: [{collectionId: col}],
+      where: {fieldFilter: {field: {fieldPath: field}, op: "EQUAL", value: fsEncodeVal(val)}}
+    }
+  };
+  var arr = await fsRestReq(":runQuery", "POST", q, 12000);
+  if (!Array.isArray(arr)) return [];
+  return arr.map(function(row){ return row && row.document ? fsDecodeDoc(row.document) : null; }).filter(Boolean);
+}
+function rtdbBase(){
+  return String((CONFIG.firebase && CONFIG.firebase.databaseURL) || ("https://" + CONFIG.firebase.projectId + "-default-rtdb.firebaseio.com")).replace(/\/+$/, "");
+}
+async function rtdbReq(path, method, body, timeoutMs){
+  var token = await fsIdToken(false);
+  var url = rtdbBase() + path + ".json" + (token ? ("?auth=" + encodeURIComponent(token)) : "");
+  var headers = {"Accept": "application/json"};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = null;
+  var fetchOpts = {method: method || "GET", headers: headers, cache: "no-store"};
+  if (body !== undefined) fetchOpts.body = JSON.stringify(body);
+  if (ctrl){
+    fetchOpts.signal = ctrl.signal;
+    timer = setTimeout(function(){ try { ctrl.abort(); } catch (ae) {} }, timeoutMs || 10000);
+  }
+  try {
+    var resp = await withTimeout(fetch(url, fetchOpts), timeoutMs || 10000, "Realtime DB");
+    var txt = await resp.text();
+    var data = null;
+    try { data = txt ? JSON.parse(txt) : null; } catch (je) { data = null; }
+    if (!resp.ok){
+      var msg = (data && (data.error || (data.error && data.error.message))) || ("HTTP " + resp.status);
+      if (typeof msg === "object") msg = msg.message || JSON.stringify(msg);
+      var err = new Error(String(msg));
+      if (resp.status === 401 || resp.status === 403 || /permission/i.test(String(msg))) err.code = "rtdb-permission-denied";
+      throw err;
+    }
+    return data;
+  } catch (e){
+    if (e && e.name === "AbortError") throw new Error("Realtime DB timed out — check internet");
+    throw e;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+function rtdbParseMsgs(obj){
+  if (!obj || typeof obj !== "object") return [];
+  return Object.keys(obj).map(function(id){
+    var m = obj[id];
+    if (!m || typeof m !== "object" || !m.text) return null;
+    return {id: id, text: String(m.text), by: String(m.by || ""), ts: Number(m.ts) || 0, _pending: false};
+  }).filter(Boolean).sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+}
+async function rtdbListMessages(){
+  var data = await rtdbReq("/messages", "GET", undefined, 10000);
+  return rtdbParseMsgs(data);
+}
+async function rtdbCreateMessage(payload){
+  var res = await rtdbReq("/messages", "POST", payload, 10000);
+  var newId = (res && res.name) ? String(res.name) : ("m" + Date.now());
+  return Object.assign({id: newId, _pending: false}, payload);
+}
+async function rtdbDeleteMessage(id){
+  await rtdbReq("/messages/" + encodeURIComponent(id), "DELETE", undefined, 10000);
+}
 function setDbSync(state, msg){
   DB_SYNC_STATE = state;
   DB_SYNC_MSG = msg || "";
@@ -1510,32 +1703,35 @@ function setDbSync(state, msg){
   if (tx) tx.textContent = (state === "live" ? "🟢 " : state === "error" ? "🔴 " : "🟡 ") + DB_SYNC_MSG;
 }
 async function testDbConnection(){
-  if (!FB_ || !DB || !UID){ toast("Not signed in yet"); return; }
-  setDbSync("connecting", "Testing Cloud Firestore server...");
+  if (!AUTH || !AUTH.currentUser || !UID){ toast("Not signed in yet"); return; }
+  setDbSync("connecting", "Testing Realtime DB & Firestore...");
   try {
-    var reader = FB_.getDocFromServer || FB_.getDoc;
-    await withTimeout(reader(FB_.doc(DB, "admins", UID)), 12000, "Firestore server check");
-    await ensureUserDoc(AUTH && AUTH.currentUser, true);
-    setDbSync("live", "Cloud Firestore Live (" + CONFIG.firebase.projectId + ")");
-    toast("🟢 Cloud Firestore connected & synced!");
+    var list = await rtdbListMessages();
+    applyMsgsList(list, true);
+    await fsRestGet("admins", UID);
+    await ensureUserDoc(AUTH.currentUser, true);
+    await syncCloudNow(true);
+    setDbSync("live", "Realtime DB + Firestore Live (" + CONFIG.firebase.projectId + ")");
+    toast("🟢 Realtime DB & Firestore connected!");
   } catch (e){
     var m = fbErr(e) || (e && e.message) || "Connection failed";
     setDbSync("error", "Sync error: " + m);
-    toast("🔴 Firestore error: " + m, 6000);
+    toast("🔴 " + m, 6000);
   }
 }
 function ensureUserDoc(u, isRetry){
-  if (!FB_ || !DB || !UID) return Promise.resolve();
-  var ref = FB_.doc(DB, "users", UID);
+  if (!AUTH || !AUTH.currentUser || !UID) return Promise.resolve();
   var em = (u && u.email) || "", ph = (u && u.phoneNumber) || "", photo = (u && u.photoURL) || "";
   var provs = (u && u.providerData ? u.providerData.map(function(pd){ return pd.providerId; }).filter(Boolean) : []);
   var now = Date.now();
-  var reader = FB_.getDocFromServer || FB_.getDoc;
-  return withTimeout(reader(ref), 12000, "User sync").then(function(d){
-    if (!d.exists()) return withTimeout(FB_.setDoc(ref, {uid:UID, username:S.user, email:em, phone:ph, photoURL:photo, providers:provs, balance:0, ts:now, lastLogin:now}), 12000, "User create");
+  return fsRestGet("users", UID).then(function(existing){
+    if (!existing){
+      return fsRestPatch("users", UID, {uid:UID, username:S.user, email:em, phone:ph, photoURL:photo, providers:provs, balance:0, ts:now, lastLogin:now});
+    }
     var patch = {uid:UID, username:S.user, email:em, phone:ph, providers:provs, lastLogin:now};
-    if (photo) patch.photoURL = photo;
-    return withTimeout(FB_.updateDoc(ref, patch), 12000, "User update");
+    var mask = ["uid","username","email","phone","providers","lastLogin"];
+    if (photo){ patch.photoURL = photo; mask.push("photoURL"); }
+    return fsRestPatch("users", UID, patch, mask);
   }).then(function(){
     setDbSync("live", "Cloud Firestore Live (" + CONFIG.firebase.projectId + ")");
   }).catch(function(err){
@@ -1752,10 +1948,165 @@ function fbSetAppPassword(){
     } else toast(fbErr(e), 4500);
   });
 }
+function applyMsgsList(list, fromCloud){
+  MSGS = (list || []).map(function(m){ return Object.assign({}, m, {_pending:false}); }).sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+  if (fromCloud){
+    MSG_ERR = "";
+    saveCachedMsgs(MSGS);
+  }
+  if (tab === "admin"){
+    var bm = $("admMsgs"); if (bm) bm.innerHTML = admMsgsHtml();
+    var me = $("msgErrBox"); if (me && fromCloud) me.hidden = true;
+  } else {
+    var tb = $("topBcast");
+    if (tb) tb.innerHTML = adminMsgBanner();
+    else { var activeEl = document.activeElement; if (!activeEl || activeEl.id !== "q") render(); }
+    maybeShowNewMsgPopup();
+  }
+}
+function applyUserOrders(docs){
+  docs = (docs || []).slice().sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+  S.keys = docs.filter(function(o){ return o.kind === "pass" && o.status === "approved" && o.key; }).map(function(o){ return {id:o.id, key:o.key, label:o.label, ms:o.ms, type:o.ptype, ts:o.ts, act:o.act || 0}; });
+  S.history = docs.map(function(o){
+    var pack = o.kind === "balance" ? ("Add Balance · " + rs(o.amount)) : (o.label + " · " + (o.ptype === "safe" ? "Safe (main ID)" : "Non-safe"));
+    return {ts:o.ts, _pending:false, verifiedAt:o.verifiedAt || o.updatedAt || 0, amount:rs(o.receivedAmount !== undefined && o.status === "approved" ? o.receivedAmount : o.amount), pack:pack, utr:o.utr || "", ref:o.ref || "", status:o.status, key:o.key || "", adminMessage:o.adminMessage || "",
+      msg:"New order\nUser: " + (o.username || S.user) + "\nPack: " + pack + "\nAmount: " + rs(o.amount) + "\nUTR: " + (o.utr || "") + "\nRef: " + (o.ref || "") + "\nTime: " + fmt(o.ts)};
+  });
+  if (tab !== "admin"){
+    var act = document.activeElement;
+    if (!act || act.id !== "q") render();
+  }
+}
+function syncAdminDomGlobal(){
+  var approved = ALL_ORDERS.filter(function(o){ return o.status === "approved"; });
+  var pendSum = AD.reduce(function(acc, o){ return acc + (Number(o.amount) || 0); }, 0);
+  var appSum = approved.reduce(function(acc, o){ return acc + (Number(o.receivedAmount !== undefined ? o.receivedAmount : o.amount) || 0); }, 0);
+  var now = new Date(), dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  var todayApps = approved.filter(function(o){ return (o.verifiedAt || o.updatedAt || o.ts || 0) >= dayStart; });
+  var todaySum = todayApps.reduce(function(acc, o){ return acc + (Number(o.receivedAmount !== undefined ? o.receivedAmount : o.amount) || 0); }, 0);
+  if (tab === "admin"){
+    var eb = $("admErrBox"); if (eb && !ADM_ERR) eb.hidden = true;
+    var pc = $("admPendCount"); if (pc) pc.textContent = AD.length;
+    var pv = $("admPendVal"); if (pv) pv.textContent = rs(pendSum) + " pending";
+    var ac = $("admAppCount"); if (ac) ac.textContent = rs(appSum);
+    var av = $("admAppVal"); if (av) av.textContent = approved.length + " approved";
+    var tc = $("admTodayVal"); if (tc) tc.textContent = rs(todaySum);
+    var tv = $("admTodayCnt"); if (tv) tv.textContent = todayApps.length + " today";
+    var uc = $("admUserCount"); if (uc) uc.textContent = ALL_USERS.length;
+    var tb = $("admOrdTabs"); if (tb) tb.innerHTML = admOrdTabsHtml();
+    var auLive = $("admUsers"); if (auLive) auLive.innerHTML = admUsersHtml();
+    var lr = $("admUtrLookupRes"); if (lr && ADM_CHECK_TEXT.trim()) lr.innerHTML = admUtrLookupHtml(ADM_CHECK_TEXT);
+    var ao = $("admOrders"), active = document.activeElement;
+    var typingInOrders = active && active.closest && active.closest("#admOrders") && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
+    if (ao && !typingInOrders) ao.innerHTML = admOrdersHtml();
+  } else if (tab === "home"){
+    var activeEl1 = document.activeElement; if (!activeEl1 || activeEl1.id !== "q") render();
+  }
+}
+function applyAdminOrders(docs){
+  ADM_ERR = ""; ADM_HIST_ERR = "";
+  ALL_ORDERS = (docs || []).slice().sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+  AD = ALL_ORDERS.filter(function(o){ return !o.status || o.status === "pending"; }).sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+  if (!ADM_SEEN_INIT){
+    ADM_SEEN_INIT = true;
+    AD.forEach(function(o){ ADM_SEEN_PEND[o.id] = 1; });
+  } else {
+    var freshPend = AD.filter(function(o){ return !ADM_SEEN_PEND[o.id]; });
+    AD.forEach(function(o){ ADM_SEEN_PEND[o.id] = 1; });
+    if (freshPend.length) notifyAdminNewPending(freshPend);
+  }
+  var aa = $("admLiveAlert"); if (aa) aa.innerHTML = adminAlertBanner();
+  syncAdminDomGlobal();
+}
+function applyAdminUsers(docs){
+  ADM_ERR = "";
+  ALL_USERS = (docs || []).slice().sort(function(a, b){ return (b.lastLogin || b.ts || 0) - (a.lastLogin || a.ts || 0); });
+  if (tab === "admin"){
+    var eb = $("admErrBox"); if (eb) eb.hidden = true;
+    var uc = $("admUserCount"); if (uc) uc.textContent = ALL_USERS.length;
+    var au = $("admUsers"); if (au) au.innerHTML = admUsersHtml();
+  } else if (tab === "home"){
+    var activeEl2 = document.activeElement; if (!activeEl2 || activeEl2.id !== "q") render();
+  }
+}
+async function syncCloudNow(throwOnErr){
+  if (!AUTH || !AUTH.currentUser || !UID) return;
+  if (REST_SYNCING && !throwOnErr) return;
+  REST_SYNCING = true;
+  var curUid = UID;
+  try {
+    var tasks = [
+      rtdbListMessages().then(function(list){
+        if (UID !== curUid) return;
+        REST_SYNC_OK = true;
+        setDbSync("live", "Realtime DB + Firestore Live (" + CONFIG.firebase.projectId + ")");
+        applyMsgsList(list, true);
+      }).catch(function(e){
+        if (throwOnErr) throw e;
+        MSG_ERR = fbErr(e) || (e && e.message) || "Realtime DB messages sync failed";
+        var me = $("msgErrBox");
+        if (me){ me.textContent = "Messages error: " + MSG_ERR; me.hidden = false; }
+      }),
+      fsRestGet("users", curUid).then(function(ud){
+        if (UID !== curUid || !ud) return;
+        var rawBal = ud.balance;
+        var nb = Number(isNaN(Number(rawBal)) ? 0 : rawBal);
+        if (nb !== S.balance){
+          S.balance = nb;
+          if ($("hdrBal")) $("hdrBal").textContent = rs(S.balance) + " +";
+          if (tab !== "admin"){
+            var act = document.activeElement;
+            if (!act || act.id !== "q") render();
+          }
+        }
+      }).catch(function(){}),
+      fsRestQueryEq("orders", "uid", curUid).then(function(docs){
+        if (UID !== curUid) return;
+        applyUserOrders(docs);
+      }).catch(function(){})
+    ];
+    if (ADMIN){
+      tasks.push(
+        fsRestList("orders").then(function(docs){
+          if (UID !== curUid) return;
+          applyAdminOrders(docs);
+        }).catch(function(e){
+          if (throwOnErr) throw e;
+          ADM_ERR = fbErr(e) || (e && e.message) || "Orders sync failed";
+        }),
+        fsRestList("users").then(function(docs){
+          if (UID !== curUid) return;
+          applyAdminUsers(docs);
+        }).catch(function(){})
+      );
+    }
+    await Promise.all(tasks);
+  } finally {
+    REST_SYNCING = false;
+  }
+}
 function watch(){
   var curUid = UID;
-  var bad = function(e){ toast(fbErr(e)); };
+  var bad = function(e){ if (!REST_SYNC_OK) toast(fbErr(e)); };
+  // Primary fast Cloud Firestore REST sync (100% reliable inside Android APK WebView & 5G!)
+  syncCloudNow(false);
+  if (REST_POLL_T) clearInterval(REST_POLL_T);
+  REST_POLL_T = setInterval(function(){
+    if (!UID || document.visibilityState === "hidden") return;
+    syncCloudNow(false);
+  }, 3000);
+  var onResume = function(){ if (UID && document.visibilityState !== "hidden") syncCloudNow(false); };
+  document.addEventListener("visibilitychange", onResume);
+  window.addEventListener("focus", onResume);
+  window.addEventListener("online", onResume);
+  UN.push(function(){
+    document.removeEventListener("visibilitychange", onResume);
+    window.removeEventListener("focus", onResume);
+    window.removeEventListener("online", onResume);
+  });
+  // Secondary realtime onSnapshot listeners (only apply server-confirmed snapshots so local pending ghosts never overwrite cloud!)
   UN.push(FB_.onSnapshot(FB_.doc(DB, "users", curUid), function(d){
+    if (d.metadata && d.metadata.fromCache && REST_SYNC_OK) return;
     var rawBal = (d.data() || {}).balance;
     S.balance = Number(isNaN(Number(rawBal)) ? 0 : rawBal);
     if ($("hdrBal")) $("hdrBal").textContent = rs(S.balance) + " +";
@@ -1764,140 +2115,57 @@ function watch(){
       if (!act || act.id !== "q") render();
     }
   }, bad));
-  UN.push(FB_.onSnapshot(FB_.collection(DB, "messages"), function(q){
-    MSG_ERR = "";
-    if (q.metadata && !q.metadata.fromCache) setDbSync("live", "Cloud Firestore Live (" + CONFIG.firebase.projectId + ")");
-    MSGS = q.docs.map(function(d){ var m = d.data(); m.id = d.id; m._pending = !!(d.metadata && d.metadata.hasPendingWrites); return m; }).sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
-    if (tab === "admin"){
-      var bm = $("admMsgs"); if (bm) bm.innerHTML = admMsgsHtml();
-      var me = $("msgErrBox"); if (me) me.hidden = true;
-    } else {
-      var tb = $("topBcast");
-      if (tb) tb.innerHTML = adminMsgBanner();
-      else { var activeEl = document.activeElement; if (!activeEl || activeEl.id !== "q") render(); }
-      maybeShowNewMsgPopup();
-    }
-  }, function(e){
-    MSG_ERR = fbErr(e);
-    var me = $("msgErrBox");
-    if (me){ me.textContent = "Messages error: " + MSG_ERR + " — Allow read: if request.auth != null; on /messages/{id} in Firestore Rules."; me.hidden = false; }
-    bad(e);
-  }));
+  if (RTDB && FB_.rtdbRef && FB_.rtdbOnValue){
+    try {
+      var unsubRtdb = FB_.rtdbOnValue(FB_.rtdbRef(RTDB, "messages"), function(snap){
+        if (UID !== curUid) return;
+        REST_SYNC_OK = true;
+        setDbSync("live", "Realtime DB Live (" + CONFIG.firebase.projectId + ")");
+        applyMsgsList(rtdbParseMsgs(snap.val()), true);
+      }, function(){});
+      if (typeof unsubRtdb === "function") UN.push(unsubRtdb);
+    } catch (rtSubErr) {}
+  }
   UN.push(FB_.onSnapshot(FB_.query(FB_.collection(DB, "orders"), FB_.where("uid", "==", curUid)), function(q){
-    if (q.metadata && !q.metadata.fromCache) setDbSync("live", "Cloud Firestore Live (" + CONFIG.firebase.projectId + ")");
-    var docs = q.docs.map(function(d){ var o = d.data(); o.id = d.id; o._pending = !!(d.metadata && d.metadata.hasPendingWrites); return o; }).sort(function(a, b){ return b.ts - a.ts; });
-    S.keys = docs.filter(function(o){ return o.kind === "pass" && o.status === "approved" && o.key; }).map(function(o){ return {id:o.id, key:o.key, label:o.label, ms:o.ms, type:o.ptype, ts:o.ts, act:o.act || 0}; });
-    S.history = docs.map(function(o){
-      var pack = o.kind === "balance" ? ("Add Balance · " + rs(o.amount)) : (o.label + " · " + (o.ptype === "safe" ? "Safe (main ID)" : "Non-safe"));
-      return {ts:o.ts, _pending:!!o._pending, verifiedAt:o.verifiedAt || o.updatedAt || 0, amount:rs(o.receivedAmount !== undefined && o.status === "approved" ? o.receivedAmount : o.amount), pack:pack, utr:o.utr || "", ref:o.ref || "", status:o.status, key:o.key || "", adminMessage:o.adminMessage || "",
-        msg:"New order\nUser: " + (o.username || S.user) + "\nPack: " + pack + "\nAmount: " + rs(o.amount) + "\nUTR: " + (o.utr || "") + "\nRef: " + (o.ref || "") + "\nTime: " + fmt(o.ts)};
-    });
-    if (tab !== "admin") render();
-  }, bad));
-  function adminErr(e){
-    ADM_ERR = fbErr(e); toast(ADM_ERR);
-    if (tab === "admin"){
-      var eb = $("admErrBox");
-      if (eb){ eb.textContent = "Firestore error: " + ADM_ERR + " — Make sure the latest Firestore Rules are published."; eb.hidden = false; }
-    }
-  }
-  function syncAdminDom(){
-    var approved = ALL_ORDERS.filter(function(o){ return o.status === "approved"; });
-    var pendSum = AD.reduce(function(acc, o){ return acc + (Number(o.amount) || 0); }, 0);
-    var appSum = approved.reduce(function(acc, o){ return acc + (Number(o.receivedAmount !== undefined ? o.receivedAmount : o.amount) || 0); }, 0);
-    var now = new Date(), dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    var todayApps = approved.filter(function(o){ return (o.verifiedAt || o.updatedAt || o.ts || 0) >= dayStart; });
-    var todaySum = todayApps.reduce(function(acc, o){ return acc + (Number(o.receivedAmount !== undefined ? o.receivedAmount : o.amount) || 0); }, 0);
-    if (tab === "admin"){
-      var eb = $("admErrBox"); if (eb) eb.hidden = true;
-      var pc = $("admPendCount"); if (pc) pc.textContent = AD.length;
-      var pv = $("admPendVal"); if (pv) pv.textContent = rs(pendSum) + " pending";
-      var ac = $("admAppCount"); if (ac) ac.textContent = rs(appSum);
-      var av = $("admAppVal"); if (av) av.textContent = approved.length + " approved";
-      var tc = $("admTodayVal"); if (tc) tc.textContent = rs(todaySum);
-      var tv = $("admTodayCnt"); if (tv) tv.textContent = todayApps.length + " today";
-      var uc = $("admUserCount"); if (uc) uc.textContent = ALL_USERS.length;
-      var tb = $("admOrdTabs"); if (tb) tb.innerHTML = admOrdTabsHtml();
-      var auLive = $("admUsers"); if (auLive) auLive.innerHTML = admUsersHtml();
-      var lr = $("admUtrLookupRes"); if (lr && ADM_CHECK_TEXT.trim()) lr.innerHTML = admUtrLookupHtml(ADM_CHECK_TEXT);
-      var ao = $("admOrders"), active = document.activeElement;
-      var typingInOrders = active && active.closest && active.closest("#admOrders") && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
-      if (ao && !typingInOrders) ao.innerHTML = admOrdersHtml();
-    } else if (tab === "home"){
-      var activeEl1 = document.activeElement; if (!activeEl1 || activeEl1.id !== "q") render();
-    } else render();
-  }
+    if (q.metadata && q.metadata.fromCache) return;
+    setDbSync("live", "Cloud Firestore Live (" + CONFIG.firebase.projectId + ")");
+    var docs = q.docs.map(function(d){ var o = d.data(); o.id = d.id; return o; });
+    applyUserOrders(docs);
+  }, function(){}));
   function startAdminWatch(){
     if (ADM_WATCHING) return;
     ADM_WATCHING = true;
-    var unsubOrders = null;
-    function watchPendingOnly(){
-      UN.push(FB_.onSnapshot(FB_.query(FB_.collection(DB, "orders"), FB_.where("status", "==", "pending")), function(q){
-        ADM_ERR = "";
-        AD = q.docs.map(function(x){ var o = x.data(); o.id = x.id; return o; }).sort(function(a, b){ return a.ts - b.ts; });
-        ALL_ORDERS = AD.slice();
-        if (!ADM_SEEN_INIT){
-          ADM_SEEN_INIT = true;
-          AD.forEach(function(o){ ADM_SEEN_PEND[o.id] = 1; });
-        } else {
-          var freshP = AD.filter(function(o){ return !ADM_SEEN_PEND[o.id]; });
-          AD.forEach(function(o){ ADM_SEEN_PEND[o.id] = 1; });
-          if (freshP.length) notifyAdminNewPending(freshP);
-        }
-        var aa2 = $("admLiveAlert"); if (aa2) aa2.innerHTML = adminAlertBanner();
-        syncAdminDom();
-      }, adminErr));
-    }
-    unsubOrders = FB_.onSnapshot(FB_.collection(DB, "orders"), function(q){
-      ADM_ERR = ""; ADM_HIST_ERR = "";
-      if (q.metadata && !q.metadata.fromCache) setDbSync("live", "Cloud Firestore Live (" + CONFIG.firebase.projectId + ")");
-      ALL_ORDERS = q.docs.map(function(x){ var o = x.data(); o.id = x.id; return o; }).sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
-      AD = ALL_ORDERS.filter(function(o){ return !o.status || o.status === "pending"; }).sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
-      if (!ADM_SEEN_INIT){
-        ADM_SEEN_INIT = true;
-        AD.forEach(function(o){ ADM_SEEN_PEND[o.id] = 1; });
-      } else {
-        var freshPend = AD.filter(function(o){ return !ADM_SEEN_PEND[o.id]; });
-        AD.forEach(function(o){ ADM_SEEN_PEND[o.id] = 1; });
-        if (freshPend.length) notifyAdminNewPending(freshPend);
-      }
-      var aa = $("admLiveAlert"); if (aa) aa.innerHTML = adminAlertBanner();
-      syncAdminDom();
-    }, function(e){
-      ADM_HIST_ERR = fbErr(e);
-      if (unsubOrders) unsubOrders();
-      watchPendingOnly();
-    });
+    syncCloudNow(false);
+    var unsubOrders = FB_.onSnapshot(FB_.collection(DB, "orders"), function(q){
+      if (q.metadata && q.metadata.fromCache) return;
+      setDbSync("live", "Cloud Firestore Live (" + CONFIG.firebase.projectId + ")");
+      applyAdminOrders(q.docs.map(function(x){ var o = x.data(); o.id = x.id; return o; }));
+    }, function(){});
     UN.push(function(){ if (unsubOrders) unsubOrders(); });
     UN.push(FB_.onSnapshot(FB_.collection(DB, "users"), function(q){
-      ADM_ERR = "";
-      ALL_USERS = q.docs.map(function(x){ var u = x.data(); u.id = x.id; return u; }).sort(function(a, b){ return (b.lastLogin || b.ts || 0) - (a.lastLogin || a.ts || 0); });
-      if (tab === "admin"){
-        var eb = $("admErrBox"); if (eb) eb.hidden = true;
-        var uc = $("admUserCount"); if (uc) uc.textContent = ALL_USERS.length;
-        var au = $("admUsers"); if (au) au.innerHTML = admUsersHtml();
-      } else if (tab === "home"){
-        var activeEl2 = document.activeElement; if (!activeEl2 || activeEl2.id !== "q") render();
-      }
-    }, adminErr));
+      if (q.metadata && q.metadata.fromCache) return;
+      applyAdminUsers(q.docs.map(function(x){ var u = x.data(); u.id = x.id; return u; }));
+    }, function(){}));
   }
   if (ADMIN) startAdminWatch();
-  FB_.getDoc(FB_.doc(DB, "admins", curUid)).then(function(d){
+  fsRestGet("admins", curUid).then(function(d){
     if (UID !== curUid) return;
-    if (d.exists()){ ADMIN = true; ADMIN_UNVERIFIED = false; render(); startAdminWatch(); }
+    if (d){ ADMIN = true; ADMIN_UNVERIFIED = false; render(); startAdminWatch(); }
   }).catch(function(){});
 }
 async function fbOrder(o){
   try {
     toast("⏳ Sending order to Team B4N server...", 4000);
-    var b = FB_.writeBatch(DB), ref = FB_.doc(FB_.collection(DB, "orders"));
     var orderPayload = Object.assign({uid:UID, username:S.user, status:"pending", key:"", act:0, ts:Date.now(), utr:"", expectedAmount:o.amount}, o);
-    b.set(ref, orderPayload);
+    await fsRestCreate("orders", orderPayload);
     if (o.method === "balance" && ADMIN){
-      b.update(FB_.doc(DB, "users", UID), {balance: Number(Math.max(0, S.balance - o.amount).toFixed(2))});
+      var nextBal = Number(Math.max(0, S.balance - o.amount).toFixed(2));
+      await fsRestPatch("users", UID, {balance: nextBal}, ["balance"]);
+      S.balance = nextBal;
+      if ($("hdrBal")) $("hdrBal").textContent = rs(S.balance) + " +";
     }
-    await withTimeout(b.commit(), 15000, "Order upload");
     setDbSync("live", "Cloud Firestore Live (" + CONFIG.firebase.projectId + ")");
+    await syncCloudNow(false);
     go("history");
     toast("✅ Order sent to Admin for verification!");
   } catch (e) {
@@ -1913,115 +2181,55 @@ async function commitAdminAct(id, ok, k, recvAmt, adminMsg){
   var now = Date.now();
   var verifier = (AUTH && AUTH.currentUser && (AUTH.currentUser.email || AUTH.currentUser.phoneNumber)) || S.user || "admin";
   var localOrd = ALL_ORDERS.filter(function(x){ return x.id === id; })[0] || AD.filter(function(x){ return x.id === id; })[0];
-  var savedMode = "";
   var refundAmt = 0;
   var creditedNewBal = null;
   var isBalanceOrder = localOrd && localOrd.kind !== "pass";
 
-  async function tryFullTx(){
-    await FB_.runTransaction(DB, async function(tx){
-      var r = FB_.doc(DB, "orders", id);
-      var snap = await tx.get(r);
-      if (!snap.exists()) throw new Error("Order not found");
-      var fresh = snap.data();
-      if (fresh.status && fresh.status !== "pending") throw new Error("Order is already " + fresh.status);
-      var expAmt = Number(fresh.expectedAmount !== undefined ? fresh.expectedAmount : fresh.amount) || 0;
-      var userRef = FB_.doc(DB, "users", fresh.uid);
-      var needsBalWrite = (ok && (fresh.kind !== "pass" || fresh.method === "balance")) || (!ok && fresh.method === "balance" && isAdminUid(fresh.uid));
-      var uSnap = needsBalWrite ? await tx.get(userRef) : null;
-
-      if (ok){
-        var upd = {status:"approved", adminMessage:adminMsg, expectedAmount:expAmt, receivedAmount:recvAmt, verifiedBy:verifier, verifiedAt:now, updatedAt:now};
-        if (fresh.kind === "pass") upd.key = k;
-        tx.update(r, upd);
-        if (fresh.kind === "pass" && fresh.method === "balance" && !isAdminUid(fresh.uid)){
-          var curBP = (uSnap && uSnap.exists()) ? (Number(uSnap.data().balance) || 0) : 0;
-          if (curBP < expAmt) throw new Error("Insufficient user balance (" + rs(curBP) + ")");
-          var nextBP = Number(Math.max(0, curBP - expAmt).toFixed(2));
-          creditedNewBal = nextBP;
-          tx.update(userRef, {balance: nextBP});
-        }
-        if (fresh.kind !== "pass"){
-          isBalanceOrder = true;
-          var curB = (uSnap && uSnap.exists()) ? (Number(uSnap.data().balance) || 0) : 0;
-          var nextB = Number((curB + Number(recvAmt)).toFixed(2));
-          creditedNewBal = nextB;
-          if (uSnap && uSnap.exists()) tx.update(userRef, {balance: nextB});
-          else tx.set(userRef, {uid:fresh.uid, username:fresh.username || "user", balance:nextB, ts:now, lastLogin:now}, {merge:true});
-        }
-      } else {
-        var rupd = {status:"rejected", adminMessage:adminMsg, expectedAmount:expAmt, verifiedBy:verifier, verifiedAt:now, updatedAt:now};
-        if (fresh.method === "balance" && isAdminUid(fresh.uid)){
-          refundAmt = Number(fresh.amount) || 0;
-          rupd.refundedAmount = refundAmt;
-          var curBR = (uSnap && uSnap.exists()) ? (Number(uSnap.data().balance) || 0) : 0;
-          var nextBR = Number((curBR + refundAmt).toFixed(2));
-          creditedNewBal = nextBR;
-          if (uSnap && uSnap.exists()) tx.update(userRef, {balance: nextBR});
-          else tx.set(userRef, {uid:fresh.uid, username:fresh.username || "user", balance:nextBR, ts:now, lastLogin:now}, {merge:true});
-        }
-        tx.update(r, rupd);
-      }
-    });
-    savedMode = "full";
-  }
-
-  async function tryMinimalBatch(){
-    // Fallback if Firestore rules only allow updating core order fields: status, key, adminMessage, updatedAt
-    var o = localOrd;
-    if (!o) throw new Error("Order not found");
-    var b = FB_.writeBatch(DB), r = FB_.doc(DB, "orders", id);
-    var userRef = FB_.doc(DB, "users", o.uid);
-    if (ok){
-      var u = {status:"approved", adminMessage:adminMsg, updatedAt:now};
-      if (o.kind === "pass") u.key = k;
-      b.update(r, u);
-      if (o.kind !== "pass"){
-        isBalanceOrder = true;
-        b.set(userRef, {uid:o.uid, balance: FB_.increment(Number(recvAmt))}, {merge:true});
-      }
-    } else {
-      b.update(r, {status:"rejected", adminMessage:adminMsg, updatedAt:now});
-      if (o.method === "balance"){
-        refundAmt = Number(o.amount) || 0;
-        b.set(userRef, {uid:o.uid, balance: FB_.increment(refundAmt)}, {merge:true});
-      }
-    }
-    await b.commit();
-    savedMode = "minimal";
-  }
-
-  async function tryPassOrderOnly(){
-    // Only safe for pass orders (no wallet credit needed!) — NEVER run this for Add Balance orders!
-    if (isBalanceOrder) throw new Error("Cannot approve Add Balance without crediting user wallet (check Firestore Rules on /users/{uid}).");
-    var b = FB_.writeBatch(DB), r = FB_.doc(DB, "orders", id);
-    var u = {status: ok ? "approved" : "rejected", adminMessage:adminMsg, updatedAt:now};
-    if (ok && localOrd && localOrd.kind === "pass") u.key = k;
-    b.update(r, u);
-    await b.commit();
-    savedMode = "order-only";
-  }
-
   try {
-    if (FB_.runTransaction){
-      try { await tryFullTx(); }
-      catch (txErr){
-        var em = String((txErr && (txErr.code || txErr.message)) || "");
-        if (/already /i.test(em) || /not found/i.test(em)) throw txErr;
-        try { await tryMinimalBatch(); }
-        catch (bErr){
-          var bm = String((bErr && (bErr.code || bErr.message)) || "");
-          if (bm.indexOf("permission") !== -1 && !isBalanceOrder && !(localOrd && localOrd.method === "balance" && !ok)){
-            await tryPassOrderOnly();
-          } else {
-            throw bErr;
-          }
-        }
+    var fresh = await fsRestGet("orders", id);
+    if (!fresh) throw new Error("Order not found");
+    if (fresh.status && fresh.status !== "pending") throw new Error("Order is already " + fresh.status);
+    var expAmt = Number(fresh.expectedAmount !== undefined ? fresh.expectedAmount : fresh.amount) || 0;
+    isBalanceOrder = fresh.kind !== "pass";
+
+    if (ok){
+      var upd = {status:"approved", adminMessage:adminMsg, expectedAmount:expAmt, receivedAmount:recvAmt, verifiedBy:verifier, verifiedAt:now, updatedAt:now};
+      var mask = ["status","adminMessage","expectedAmount","receivedAmount","verifiedBy","verifiedAt","updatedAt"];
+      if (fresh.kind === "pass"){ upd.key = k; mask.push("key"); }
+      if (fresh.kind === "pass" && fresh.method === "balance" && !isAdminUid(fresh.uid)){
+        var uDocP = await fsRestGet("users", fresh.uid);
+        var curBP = uDocP ? (Number(uDocP.balance) || 0) : 0;
+        if (curBP < expAmt) throw new Error("Insufficient user balance (" + rs(curBP) + ")");
+        var nextBP = Number(Math.max(0, curBP - expAmt).toFixed(2));
+        creditedNewBal = nextBP;
+        await fsRestPatch("users", fresh.uid, {balance: nextBP}, ["balance"]);
       }
+      if (fresh.kind !== "pass"){
+        var uDocB = await fsRestGet("users", fresh.uid);
+        var curB = uDocB ? (Number(uDocB.balance) || 0) : 0;
+        var nextB = Number((curB + Number(recvAmt)).toFixed(2));
+        creditedNewBal = nextB;
+        if (uDocB) await fsRestPatch("users", fresh.uid, {balance: nextB}, ["balance"]);
+        else await fsRestPatch("users", fresh.uid, {uid:fresh.uid, username:fresh.username || "user", balance:nextB, ts:now, lastLogin:now});
+      }
+      await fsRestPatch("orders", id, upd, mask);
     } else {
-      await tryMinimalBatch();
+      var rupd = {status:"rejected", adminMessage:adminMsg, expectedAmount:expAmt, verifiedBy:verifier, verifiedAt:now, updatedAt:now};
+      var rmask = ["status","adminMessage","expectedAmount","verifiedBy","verifiedAt","updatedAt"];
+      if (fresh.method === "balance" && isAdminUid(fresh.uid)){
+        refundAmt = Number(fresh.amount) || 0;
+        rupd.refundedAmount = refundAmt;
+        rmask.push("refundedAmount");
+        var uDocR = await fsRestGet("users", fresh.uid);
+        var curBR = uDocR ? (Number(uDocR.balance) || 0) : 0;
+        var nextBR = Number((curBR + refundAmt).toFixed(2));
+        creditedNewBal = nextBR;
+        if (uDocR) await fsRestPatch("users", fresh.uid, {balance: nextBR}, ["balance"]);
+        else await fsRestPatch("users", fresh.uid, {uid:fresh.uid, username:fresh.username || "user", balance:nextBR, ts:now, lastLogin:now});
+      }
+      await fsRestPatch("orders", id, rupd, rmask);
     }
-    // Update local state immediately so UI moves Pending -> Approved/Rejected and shows new wallet balance!
+
     ALL_ORDERS = ALL_ORDERS.map(function(o){
       if (o.id !== id) return o;
       var next = Object.assign({}, o, {status: ok ? "approved" : "rejected", adminMessage:adminMsg, verifiedAt:now, updatedAt:now, verifiedBy:verifier});
@@ -2042,6 +2250,7 @@ async function commitAdminAct(id, ok, k, recvAmt, adminMsg){
     var tb = $("admOrdTabs"); if (tb) tb.innerHTML = admOrdTabsHtml();
     var au = $("admUsers"); if (au) au.innerHTML = admUsersHtml();
     var pc = $("admPendCount"); if (pc) pc.textContent = AD.length;
+    setDbSync("live", "Cloud Firestore Live (" + CONFIG.firebase.projectId + ")");
     if (ok && isBalanceOrder){
       toast("✅ Added " + rs(recvAmt) + " to " + ((localOrd && localOrd.username) || "user") + "’s wallet balance!" + (creditedNewBal !== null ? " (Now " + rs(creditedNewBal) + ")" : ""), 5000);
     } else if (ok){
@@ -2107,22 +2316,21 @@ async function sendBroadcast(){
   if (!text){ toast("Write a message first"); return; }
   BCAST_BUSY = true;
   var btn = document.querySelector('[data-a="send-bcast"]');
-  if (btn){ btn.disabled = true; btn.textContent = "⏳ Sending to cloud..."; }
+  if (btn){ btn.disabled = true; btn.textContent = "⚡ Sending..."; }
   try {
     var payload = {
       text: text,
-      by: (AUTH.currentUser && AUTH.currentUser.email) || S.user,
+      by: (AUTH && AUTH.currentUser && AUTH.currentUser.email) || S.user,
       ts: Date.now()
     };
-    var docRef = await withTimeout(FB_.addDoc(FB_.collection(DB, "messages"), payload), 15000, "Broadcast send");
-    setDbSync("live", "Cloud Firestore Live (" + CONFIG.firebase.projectId + ")");
-    if (!MSGS.some(function(m){ return m.id === docRef.id; })){
-      MSGS.unshift(Object.assign({id: docRef.id, _pending:false}, payload));
-    }
-    var bm = $("admMsgs"); if (bm) bm.innerHTML = admMsgsHtml();
+    var created = await rtdbCreateMessage(payload);
+    setDbSync("live", "Realtime DB Live (" + CONFIG.firebase.projectId + ")");
+    REST_SYNC_OK = true;
+    var nextList = [created].concat(MSGS.filter(function(m){ return m.id !== created.id; }));
+    applyMsgsList(nextList, true);
     var me = $("msgErrBox"); if (me) me.hidden = true;
     if (inp) inp.value = "";
-    toast("✅ Message sent live to everyone!");
+    toast("⚡ Message sent live — stays pinned until you delete it!");
   } catch (e) {
     var em = fbErr(e) || (e && e.message) || "Could not send message";
     setDbSync("error", "Broadcast error: " + em);
@@ -2135,13 +2343,21 @@ async function sendBroadcast(){
   }
 }
 async function deleteBroadcast(id){
-  try { await FB_.deleteDoc(FB_.doc(DB, "messages", id)); toast("Message deleted"); }
-  catch (e) { toast(fbErr(e)); }
+  var btn = document.querySelector('[data-delmsg="' + id + '"]');
+  if (btn){ btn.disabled = true; btn.textContent = "..."; }
+  try {
+    await rtdbDeleteMessage(id);
+    applyMsgsList(MSGS.filter(function(m){ return m.id !== id; }), true);
+    toast("🗑 Message deleted for everyone");
+  } catch (e) {
+    if (btn){ btn.disabled = false; btn.textContent = "Delete"; }
+    toast("❌ Delete failed: " + (fbErr(e) || (e && e.message) || "Try again"), 5000);
+  }
 }
 function admMsgsHtml(){
-  if (!MSGS.length) return '<div class="muted">No broadcast messages yet.</div>';
+  if (!MSGS.length) return '<div class="muted">No active broadcast messages. Send one above — it stays pinned live until you tap Delete.</div>';
   return MSGS.map(function(m){
-    return '<div class="hist"><div><div style="white-space:pre-line;color:#fff">' + esc(m.text) + '</div><div class="muted" style="font-size:12px">' + esc(m.by || "") + ' · ' + fmt(m.ts || Date.now()) + (m._pending ? ' · <span class="warn">⏳ Syncing...</span>' : ' · <span class="ok">☁️ Live</span>') + '</div></div><button type="button" class="btn-reject btn-sm" data-delmsg="' + esc(m.id) + '">Delete</button></div>';
+    return '<div class="hist"><div><div style="white-space:pre-line;color:#fff">' + esc(m.text) + '</div><div class="muted" style="font-size:12px">' + esc(m.by || "") + ' · ' + fmt(m.ts || Date.now()) + ' · <span class="ok">⚡ Realtime · 📌 Until deleted</span></div></div><button type="button" class="btn-reject btn-sm" data-delmsg="' + esc(m.id) + '">Delete</button></div>';
   }).join("");
 }
 function userOrderStats(uid){
@@ -2386,8 +2602,8 @@ function vAdmin(){
     '<input id="admOrdQ" type="search" placeholder="🔍 Filter by UTR, Ref, username, or key…" value="' + esc(ADM_ORD_Q) + '">' +
     '<div id="admOrders">' + admOrdersHtml() + '</div>' +
     '<h2>📢 Broadcast Message (Everyone Sees)</h2>' +
-    '<div class="card bad" id="msgErrBox" ' + (MSG_ERR ? '' : 'hidden') + '>' + (MSG_ERR ? 'Messages error: ' + esc(MSG_ERR) + ' — Allow read: if request.auth != null; on /messages/{id} in Firestore Rules.' : '') + '</div>' +
-    '<div class="card"><p class="muted" style="margin:0 0 8px">Every logged-in user sees the latest admin message live on all tabs and gets a popup once for new messages.</p><textarea id="bcastMsg" rows="3" placeholder="Write a message for everyone..."></textarea><button type="button" class="primary full" data-a="send-bcast">📢 Send Message to Everyone</button></div>' +
+    '<div class="card bad" id="msgErrBox" ' + (MSG_ERR ? '' : 'hidden') + '>' + (MSG_ERR ? 'Messages error: ' + esc(MSG_ERR) + ' — Check Realtime Database Rules in Firebase Console.' : '') + '</div>' +
+    '<div class="card"><p class="muted" style="margin:0 0 8px">Once sent, your message stays pinned &amp; visible to every user continuously until you tap Delete.</p><textarea id="bcastMsg" rows="3" placeholder="Write a message for everyone..."></textarea><button type="button" class="primary full" data-a="send-bcast">📢 Send Message to Everyone</button></div>' +
     '<div class="card" id="admMsgs">' + admMsgsHtml() + '</div>' +
     '<h2>👥 Logged-in Accounts</h2><input id="admQ" type="search" placeholder="🔍 Search name, email, or UID..." value="' + esc(ADM_Q) + '"><div class="card" id="admUsers">' + admUsersHtml() + '</div>';
 }
